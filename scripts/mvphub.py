@@ -1,5 +1,6 @@
 import json
 import os
+import shutil
 import subprocess
 import sys
 import tkinter as tk
@@ -189,15 +190,41 @@ class MvpHub(tk.Tk):
         self.template_list.pack(fill="y", expand=True)
         self.template_list.bind("<<ListboxSelect>>", self.on_template_select)
 
-        ttk.Button(left, text="用模板创建原型", command=self.create_from_template).pack(fill="x", pady=(8, 4))
+        ttk.Button(left, text="新建空模板", command=self.new_empty_template).pack(fill="x", pady=(8, 4))
+        ttk.Button(left, text="复制当前模板", command=self.copy_selected_template).pack(fill="x", pady=4)
+        ttk.Button(left, text="保存模板信息", command=self.save_template_info).pack(fill="x", pady=4)
+        ttk.Button(left, text="移除模板配置", command=self.remove_selected_template).pack(fill="x", pady=4)
+        ttk.Button(left, text="用模板创建原型", command=self.create_from_template).pack(fill="x", pady=4)
         ttk.Button(left, text="打开模板目录", command=self.open_selected_template).pack(fill="x", pady=4)
+        ttk.Button(left, text="打开模板配置", command=lambda: os.startfile(TEMPLATES_FILE)).pack(fill="x", pady=4)
 
         right = ttk.Frame(self.template_tab)
         right.grid(row=0, column=1, sticky="nsew")
         right.columnconfigure(0, weight=1)
+        right.columnconfigure(1, weight=1)
 
-        self.template_detail = tk.Text(right, height=14, wrap="word")
-        self.template_detail.grid(row=0, column=0, sticky="ew")
+        form = ttk.LabelFrame(right, text="模板信息", padding=10)
+        form.grid(row=0, column=0, columnspan=2, sticky="ew", pady=(0, 10))
+        form.columnconfigure(1, weight=1)
+
+        ttk.Label(form, text="ID").grid(row=0, column=0, sticky="w", pady=3)
+        self.template_id_var = tk.StringVar()
+        ttk.Entry(form, textvariable=self.template_id_var).grid(row=0, column=1, sticky="ew", pady=3)
+
+        ttk.Label(form, text="名称").grid(row=1, column=0, sticky="w", pady=3)
+        self.template_name_var = tk.StringVar()
+        ttk.Entry(form, textvariable=self.template_name_var).grid(row=1, column=1, sticky="ew", pady=3)
+
+        ttk.Label(form, text="描述").grid(row=2, column=0, sticky="w", pady=3)
+        self.template_desc_var = tk.StringVar()
+        ttk.Entry(form, textvariable=self.template_desc_var).grid(row=2, column=1, sticky="ew", pady=3)
+
+        ttk.Label(form, text="目录").grid(row=3, column=0, sticky="w", pady=3)
+        self.template_path_var = tk.StringVar()
+        ttk.Entry(form, textvariable=self.template_path_var).grid(row=3, column=1, sticky="ew", pady=3)
+
+        self.template_detail = tk.Text(right, height=10, wrap="word")
+        self.template_detail.grid(row=1, column=0, columnspan=2, sticky="ew")
         self.template_detail.configure(state="disabled")
 
     def build_prototypes_tab(self):
@@ -305,6 +332,9 @@ class MvpHub(tk.Tk):
         self.template_list.delete(0, tk.END)
         for item in self.templates:
             self.template_list.insert(tk.END, f"{item.get('id', '')} - {item.get('name', '')}")
+
+    def save_templates_config(self):
+        write_text(TEMPLATES_FILE, json.dumps({"templates": self.templates}, ensure_ascii=False, indent=2) + "\n")
 
     def load_prototypes(self):
         PROTOTYPES_DIR.mkdir(exist_ok=True)
@@ -416,10 +446,132 @@ class MvpHub(tk.Tk):
         if index is None:
             return
         self.selected_template = self.templates[index]
+        self.template_id_var.set(self.selected_template.get("id", ""))
+        self.template_name_var.set(self.selected_template.get("name", ""))
+        self.template_desc_var.set(self.selected_template.get("description", ""))
+        self.template_path_var.set(self.selected_template.get("path", ""))
         self.template_detail.configure(state="normal")
         self.template_detail.delete("1.0", tk.END)
         self.template_detail.insert("1.0", json.dumps(self.selected_template, ensure_ascii=False, indent=2))
         self.template_detail.configure(state="disabled")
+
+    def template_form_data(self):
+        template_id = self.template_id_var.get().strip()
+        template_name = self.template_name_var.get().strip()
+        template_desc = self.template_desc_var.get().strip()
+        template_path = self.template_path_var.get().strip() or template_id
+
+        if not template_id:
+            messagebox.showerror("错误", "模板 ID 不能为空。")
+            return None
+
+        return {
+            "id": template_id,
+            "name": template_name or template_id,
+            "description": template_desc,
+            "path": template_path,
+        }
+
+    def save_template_info(self):
+        if not self.selected_template:
+            messagebox.showinfo("提示", "请先选择一个模板。")
+            return
+
+        data = self.template_form_data()
+        if not data:
+            return
+
+        old_id = self.selected_template.get("id", "")
+        if data["id"] != old_id and any(item.get("id") == data["id"] for item in self.templates):
+            messagebox.showerror("错误", "这个模板 ID 已经存在。")
+            return
+
+        self.selected_template.update(data)
+        self.save_templates_config()
+        self.refresh_all()
+        self.log(f"已保存模板信息：{data['id']}")
+
+    def new_empty_template(self):
+        template_id = simpledialog.askstring("新建空模板", "输入模板 ID，例如 game-card-demo")
+        if not template_id:
+            return
+        template_id = template_id.strip()
+
+        if any(item.get("id") == template_id for item in self.templates):
+            messagebox.showerror("错误", "这个模板 ID 已经存在。")
+            return
+
+        template_path = ROOT / "templates" / template_id
+        if template_path.exists():
+            messagebox.showerror("错误", "这个模板目录已经存在。")
+            return
+
+        template_path.mkdir(parents=True)
+        write_text(template_path / "README.md", f"# {template_id}\n\n这个模板还没有内容。\n")
+
+        self.templates.append({
+            "id": template_id,
+            "name": template_id,
+            "description": "",
+            "path": template_id,
+        })
+        self.save_templates_config()
+        self.refresh_all()
+        self.log(f"已新建空模板：{template_id}")
+
+    def copy_selected_template(self):
+        if not self.selected_template:
+            messagebox.showinfo("提示", "请先选择一个模板。")
+            return
+
+        new_id = simpledialog.askstring("复制模板", "输入新模板 ID")
+        if not new_id:
+            return
+        new_id = new_id.strip()
+
+        if any(item.get("id") == new_id for item in self.templates):
+            messagebox.showerror("错误", "这个模板 ID 已经存在。")
+            return
+
+        source = ROOT / "templates" / self.selected_template.get("path", "")
+        target = ROOT / "templates" / new_id
+
+        if not source.exists():
+            messagebox.showerror("错误", "当前模板目录不存在。")
+            return
+        if target.exists():
+            messagebox.showerror("错误", "目标模板目录已经存在。")
+            return
+
+        shutil.copytree(source, target)
+        self.templates.append({
+            "id": new_id,
+            "name": f"{self.selected_template.get('name', new_id)} Copy",
+            "description": self.selected_template.get("description", ""),
+            "path": new_id,
+        })
+        self.save_templates_config()
+        self.refresh_all()
+        self.log(f"已复制模板：{new_id}")
+
+    def remove_selected_template(self):
+        if not self.selected_template:
+            messagebox.showinfo("提示", "请先选择一个模板。")
+            return
+
+        template_id = self.selected_template.get("id", "")
+        ok = messagebox.askyesno(
+            "移除模板配置",
+            f"确认从 templates.json 移除 {template_id}？\n模板目录不会被删除。",
+        )
+        if not ok:
+            return
+
+        self.templates = [item for item in self.templates if item.get("id") != template_id]
+        self.selected_template = None
+        self.save_templates_config()
+        self.refresh_all()
+        self.log(f"已移除模板配置：{template_id}")
 
     def create_from_template(self):
         template = self.selected_template

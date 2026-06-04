@@ -6,6 +6,7 @@ MVPHub 是 `ai-mvp-lab` 的本地可视化管理入口。
 
 - 查看和编辑 `ideas/*.md`
 - 查看 `templates.json` 里的模板
+- 新建、复制、编辑、移除模板配置
 - 从 Idea 创建原型
 - 从模板创建原型
 - 查看 `prototypes/` 下已有原型
@@ -52,7 +53,13 @@ python .\scripts\mvphub.py
 
 - 显示当前所有模板。
 - 选中模板后可以查看模板信息。
+- 可以直接编辑模板 ID、名称、描述、目录。
+- `保存模板信息` 会写回 `templates.json`。
+- `新建空模板` 会在 `templates/` 下创建一个空模板目录，并加入 `templates.json`。
+- `复制当前模板` 会复制当前模板目录，适合基于旧模板改新模板。
+- `移除模板配置` 只会从 `templates.json` 移除，不会删除模板目录，避免误删代码。
 - `用模板创建原型` 会输入项目名并生成新原型。
+- `打开模板配置` 会直接打开 `templates.json`。
 
 ### Prototypes
 
