@@ -1,0 +1,25 @@
+﻿{
+  "$schema": "https://schema.tauri.app/config/2",
+  "productName": "__PROJECT_NAME__",
+  "version": "0.1.0",
+  "identifier": "com.aimvplab.__PROJECT_ID__",
+  "build": {
+    "beforeDevCommand": "mvplab run dev",
+    "devUrl": "http://localhost:1420",
+    "beforeBuildCommand": "mvplab run build",
+    "frontendDist": "../dist"
+  },
+  "app": {
+    "windows": [
+      {
+        "title": "__PROJECT_NAME__",
+        "width": 980,
+        "height": 720
+      }
+    ]
+  },
+  "bundle": {
+    "active": true,
+    "targets": "all"
+  }
+}

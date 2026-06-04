@@ -1,0 +1,14 @@
+{
+  "name": "ai-mvp-lab",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "bin": {
+    "mvplab": "./scripts/mvplab.mjs"
+  },
+  "scripts": {
+    "list": "node scripts/create-prototype.mjs --list",
+    "idea": "node scripts/create-prototype.mjs --idea",
+    "new": "node scripts/create-prototype.mjs"
+  }
+}

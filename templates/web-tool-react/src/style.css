@@ -1,0 +1,57 @@
+html,
+body,
+#root {
+  min-height: 100%;
+  margin: 0;
+  font-family: Arial, sans-serif;
+  background: #f5f7fb;
+  color: #172033;
+}
+
+main {
+  width: min(960px, calc(100% - 32px));
+  margin: 0 auto;
+  padding: 40px 0;
+}
+
+.panel,
+.result {
+  display: grid;
+  gap: 14px;
+}
+
+h1 {
+  margin: 0;
+  font-size: 30px;
+}
+
+textarea {
+  min-height: 130px;
+  padding: 14px;
+  border: 1px solid #ccd5e5;
+  border-radius: 6px;
+  resize: vertical;
+  font-size: 16px;
+}
+
+button {
+  width: fit-content;
+  border: 0;
+  border-radius: 6px;
+  padding: 12px 18px;
+  color: white;
+  background: #2563eb;
+  cursor: pointer;
+}
+
+.result {
+  margin-top: 24px;
+}
+
+.row {
+  border: 1px solid #d9e1ee;
+  border-radius: 6px;
+  padding: 14px;
+  background: white;
+}
+

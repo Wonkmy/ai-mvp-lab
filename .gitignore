@@ -1,0 +1,9 @@
+node_modules/
+dist/
+.vite/
+.turbo/
+prototypes/*/node_modules/
+prototypes/*/dist/
+prototypes/*/.vite/
+prototypes/*/src-tauri/target/
+
