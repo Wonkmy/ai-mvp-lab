@@ -1,4 +1,4 @@
-# MVPHub 可视化工作台
+# MVPHub v2 可视化工作台
 
 MVPHub 是 `ai-mvp-lab` 的本地可视化管理入口。
 
@@ -10,8 +10,11 @@ MVPHub 是 `ai-mvp-lab` 的本地可视化管理入口。
 - 从模板创建原型
 - 查看 `prototypes/` 下已有原型
 - 打开原型目录
+- 打开代码编辑器
 - 安装依赖
 - 启动开发服务器
+- 打开本地页面
+- 创建和编辑 `feedback/*.md`
 
 具体原型代码仍然在代码编辑器里写。
 
@@ -31,6 +34,12 @@ python .\scripts\mvphub.py
 
 ## 使用方式
 
+### Dashboard
+
+- 显示 Ideas、Templates、Prototypes、Feedback 数量。
+- 显示原型状态统计。
+- 提供新建 Idea、从模板创建原型、刷新等常用入口。
+
 ### Ideas
 
 - 左侧显示所有 `ideas/*.md`。
@@ -49,8 +58,18 @@ python .\scripts\mvphub.py
 
 - 显示 `prototypes/` 下已有原型。
 - `打开目录` 用于进入项目文件夹。
+- `打开代码编辑器` 优先调用 `code` 命令，找不到时打开文件夹。
 - `安装依赖` 会在独立 PowerShell 窗口执行 `npm install`。
 - `启动 Dev` 会在独立 PowerShell 窗口执行 `mvplab run dev`。
+- `打开本地页面` 默认打开 `http://localhost:5173/`，也可以输入其他端口。
+- `新建反馈记录` 会基于当前原型创建一个反馈 Markdown 文件。
+
+### Feedback
+
+- 显示所有 `feedback/*.md`。
+- 可以新建反馈记录。
+- 可以直接编辑和保存反馈内容。
+- 反馈仍然是普通 Markdown 文件，方便后续继续用编辑器处理。
 
 ## 打包成 exe
 

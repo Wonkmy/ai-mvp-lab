@@ -1,4 +1,6 @@
 node_modules/
+__pycache__/
+*.pyc
 dist/
 .vite/
 .turbo/
@@ -6,4 +8,3 @@ prototypes/*/node_modules/
 prototypes/*/dist/
 prototypes/*/.vite/
 prototypes/*/src-tauri/target/
-
